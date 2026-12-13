@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.chrome_profiles_eval/
+.chrome_profiles*/
+eval.json
+*.egg-info/
+build/
+dist/
