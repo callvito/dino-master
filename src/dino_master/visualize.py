@@ -14,7 +14,7 @@ import neat
 
 from . import features, simulator
 
-DEFAULT_GENOME = Path("models/champion-7553.pkl")
+DEFAULT_GENOME = Path("models/best.pkl")
 DEFAULT_CONFIG = Path(__file__).with_name("neat_config.ini")
 
 BACKGROUND = (247, 247, 247)

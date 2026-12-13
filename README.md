@@ -102,14 +102,17 @@ uv run dino-spectate --genome models/best.pkl --headless
 uv run dino-spectate --genome models/best.pkl
 ```
 
-Текущий `models/best.pkl` обучен на высоких скоростях. Для стабильной
-демонстрации зафиксируй скорость 13:
+`models/best.pkl` дообучен на естественном разгоне: обычно бот проходит
+40 000 шагов, это примерно 12 000 очков. На редких потоках препятствий
+эпизод может закончиться раньше — просто дождись следующего.
+
+Для полностью стабильной демонстрации можно зафиксировать скорость 13:
 
 ```bash
 uv run dino-spectate --genome models/best.pkl --speed 13
 ```
 
-Другие параметры:
+Параметры:
 
 ```bash
 uv run dino-spectate --genome models/best.pkl --speed 13 --step-delay 0.016
@@ -124,12 +127,31 @@ uv run dino-spectate --genome models/best.pkl --speed 13 --step-delay 0.016
 
 ```bash
 uv run dino-eval --genome models/best.pkl --episodes 3 --max-steps 40000 \
-  --speed 13 --out eval.json
+  --out eval.json
 ```
 
-Результаты пишутся в `eval.json`. Без `--speed` проверка идёт с разгоном.
+Результаты пишутся в `eval.json`. Для проверки на фиксированной скорости
+добавь `--speed 13`.
 
 ## Повторное обучение
+
+Продолжить эволюцию текущего генома на естественном разгоне:
+
+```bash
+uv run python scripts/retrain.py \
+  --base models/best.pkl \
+  --out models/retrained.pkl \
+  --population 200 \
+  --generations 30 \
+  --max-steps 5000 \
+  --episodes 4
+```
+
+`--episodes` задаёт число разных потоков препятствий на поколение,
+`--aggregate min` отбирает по худшему эпизоду. Для длинной дистанции
+увеличивай `--max-steps` и `--generations`.
+
+Обучение с нуля:
 
 ```bash
 uv run dino-train --generations 100 --population 750 --max-steps 40000 \
@@ -137,7 +159,7 @@ uv run dino-train --generations 100 --population 750 --max-steps 40000 \
 ```
 
 Лучший геном сохраняется в `models/best.pkl` при новом рекорде fitness.
-Команда перезапишет текущую модель.
+Обе команды перезаписывают модель, если указать её в `--out` или `--best`.
 
 ## Визуализация в Python-симуляторе
 
@@ -192,6 +214,7 @@ uv run dino-spectate --genome models/best.pkl --speed 13
 - `models/best.pkl` — обученный геном;
 - `src/dino_master/` — симулятор, обучение, признаки, запуск в браузере;
 - `src/dino_master/neat_config.ini` — настройки NEAT;
+- `scripts/retrain.py` — дообучение готового генома на разгоне;
 - `tests/` — автоматические тесты;
 - `docs/` — демонстрационная веб-страница и файлы игры;
 - `scripts/` — вспомогательные скрипты.
